@@ -4,7 +4,7 @@
 //
 // verification: "verified" (🟢) | "pending" (🟡) | "context" (⚪)
 const PROJECT_STATUS = {
-  updatedAt: "2026-08-31",
+  updatedAt: "2026-11-23",
   fields: [
     {
       label: "प्रकल्प",
@@ -88,6 +88,27 @@ const PROJECT_STATUS = {
       value: "अद्ययावत Traffic Survey आधीच्या (2017/2020) DPR नंतर पुन्हा झाल्याचा पुरावा सध्या उपलब्ध नाही",
       verification: "pending",
       source: null,
+      evidenceUrl: null,
+    },
+    {
+      label: "RTI प्रथम अपील (मध्य रेल्वे)",
+      value: "CRAIL/A/E/26/00248 (दाखल 17.09.2026) — 15.10.2026 रोजी निकाली; अपील आदेश EW/106/RTI/Appeal/2026/66 दि. 12.10.2026 प्राप्त",
+      verification: "pending",
+      source: "समितीकडे प्राप्त आदेश — प्रत Evidence Centre मध्ये जोडणं बाकी",
+      evidenceUrl: null,
+    },
+    {
+      label: "नवीन RTI — रेल्वे बोर्ड",
+      value: "16.10.2026 रोजी CPIO रेल्वे बोर्डाकडे दाखल (DPR नोंदी, ROR, वाहतूक, FLS, Pink Book फरक, राज्य खर्च-सहभाग, सद्य टप्पा) — उत्तर प्रतीक्षेत",
+      verification: "pending",
+      source: "समितीचा स्वतःचा अर्ज — नोंदणी क्रमांक/उत्तर मिळाल्यावर जोडावं",
+      evidenceUrl: null,
+    },
+    {
+      label: "DPR मधील 'No goods earnings envisaged' नोंद",
+      value: "DPR च्या परिशिष्टात मालवाहतुकीतून उत्पन्न अपेक्षित नसल्याची नोंद असल्याचं समितीच्या निदर्शनास आलं आहे; इचलकरंजीत स्टेशन नसल्याने रेल्वेतून माल वाहतूक आज शून्य आहे, पण दररोज अंदाजे 300–500 ट्रकची (समितीचा प्राथमिक अंदाज) वाहतूक रस्त्याने होते. या गृहीतकाचा आधार/पद्धत स्पष्ट करण्याची आणि स्वतंत्र O–D सर्वेक्षणाची मागणी आहे.",
+      verification: "pending",
+      source: "समितीचं निवेदन (मसुदा) — मूळ DPR उपलब्ध नाही; ट्रक संख्या समितीचा अंदाज, अधिकृत सर्वेक्षण नाही",
       evidenceUrl: null,
     },
   ],

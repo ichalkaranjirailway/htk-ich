@@ -376,3 +376,9 @@ CLAUDE_CHANGELOG.md) — the user evidently didn't merge that delivered zip into
 If a future session's ZIP looks like it's missing already-"done" phases again, don't assume the
 progress log is wrong — diff against this file's stated PROJECT STATUS and trust what's actually
 in the ZIP.
+
+## 23 NOV 2026 — VOTING CLOSED + fresh info (owner's explicit instruction)
+- Owner explicitly ordered voting stopped (overrides the earlier "never pause" rule). `VOTING_CLOSED = true` at top of opinion-widget.js (set false to reopen). owSelectVote/owSubmitVote return immediately; no Firestore writes; fingerprint check skipped; countdown banner removed; closed banner + final board shown; public voters list now one-time read. Displayed counts still ratcheted (never decrease). campaign-extras.js gauge now also ratcheted + "मतदान समाप्त" text.
+- Nav label "मत नोंदवा" -> "मतदान निकाल" on all pages; opinion.html meta updated; voters-list.html heading note.
+- Fresh info added (all marked pending/unverified where no source doc is on site): timeline-data.js +6 events (1920-21 NAI files, 22 Mar 2026 TEFC meeting, 8 Jul 2025 CETP-ZLD, FAA order 12.10/15.10.2026, RTI to Railway Board 16.10.2026, DRUCC 23.11.2026); project-status-data.js +3 fields; why-ichalkaranji.html new "शहर एका दृष्टिक्षेपात" section.
+- Open: powerloom count conflict (50,000+ DesaiTex vs 81,000+ ISFMA) — hero text in content.js still says 50,000+. Firestore rules should also block public writes (client flag alone is not enough).

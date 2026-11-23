@@ -71,7 +71,7 @@
 
         gaugeText = document.createElement('div');
         gaugeText.style.cssText = 'font-size:13px;color:#F3D27A;margin-bottom:8px;text-align:center;line-height:1.6;' + (IS_AUG15 ? 'margin-top:6px;' : '');
-        gaugeText.textContent = 'मतमोजणी सुरू आहे...';
+        gaugeText.textContent = 'मतमोजणी...';
         gaugeWrap.appendChild(gaugeText);
 
         var track = document.createElement('div');
@@ -83,7 +83,7 @@
 
         var note = document.createElement('div');
         note.style.cssText = 'font-size:10.5px;color:#9FB0BA;margin-top:6px;text-align:center;';
-        note.textContent = 'टीप: कुटुंब-पोहोच हा अंदाज आहे (सरासरी कुटुंब आकार ~4 धरून) — प्रत्यक्ष पडताळणीयोग्य आकडा वर मतमोजणीत दिसतो.';
+        note.textContent = 'टीप: कुटुंब-पोहोच हा अंदाज आहे (सरासरी कुटुंब आकार ~4 धरून) — प्रत्यक्ष नोंदवलेला आकडा वर दिसतो.';
         gaugeWrap.appendChild(note);
 
         trackEl.parentNode.insertBefore(gaugeWrap, trackEl);
@@ -93,16 +93,21 @@
     function updateGauge(total){
       if (!gaugeText || !gaugeFill) return;
       try {
+        // दाखवलेला आकडा कधीही कमी होऊ नये — या ब्राऊझरने पाहिलेल्या सर्वात मोठ्या एकूणशी तुलना
+        try {
+          var stored = parseInt(localStorage.getItem('htk_ich_max_total') || '0', 10);
+          if (!isNaN(stored) && stored > total) total = stored;
+        } catch (e2) {}
         var reach = total * FAMILY_SIZE;
         var pct = Math.min(100, (reach / TOTAL_POPULATION) * 100);
         gaugeFill.style.width = pct.toFixed(1) + '%';
         if (total > 0) {
           gaugeText.textContent =
-            '✅ ' + total.toLocaleString('en-IN') + ' मतं जमा  ·  अंदाजे ' +
+            (window.OW_VOTING_CLOSED ? '🔒 मतदान समाप्त — अंतिम: ' : '✅ ') + total.toLocaleString('en-IN') + ' मतं जमा  ·  अंदाजे ' +
             reach.toLocaleString('en-IN') + ' लोकांपर्यंत पोहोच  ·  ४,००,००० पैकी ' +
             pct.toFixed(1) + '%';
         } else {
-          gaugeText.textContent = 'पहिलं मत तुमचं असू शकतं — आत्ताच नोंदवा!';
+          gaugeText.textContent = window.OW_VOTING_CLOSED ? '🔒 मतदान समाप्त' : 'पहिलं मत तुमचं असू शकतं — आत्ताच नोंदवा!';
         }
       } catch (e) {}
     }

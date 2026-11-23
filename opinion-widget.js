@@ -15,6 +15,13 @@
    ============================================================================ */
 (function(){
 
+  // ==========================================================================
+  // मतदान समाप्त (23 नोव्हेंबर 2026) — मालकांच्या स्पष्ट सूचनेनुसार मतदान बंद.
+  // पुन्हा सुरू करायचं असेल तर फक्त खालची ओळ false करा.
+  // ==========================================================================
+  const VOTING_CLOSED = true;
+  window.OW_VOTING_CLOSED = VOTING_CLOSED;
+
   let db = null;
   if (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG.apiKey.indexOf('PASTE_YOUR') === -1) {
     if (!firebase.apps.length) {
@@ -45,6 +52,14 @@
   };
   const OC = Object.assign({}, OPINION_DEFAULTS, (typeof OPINION_CONTENT !== 'undefined' ? OPINION_CONTENT : {}));
 
+  if (VOTING_CLOSED) {
+    OC.eyebrow = "🙏 मतदान समाप्त 🙏";
+    OC.heroTitle = "🚂 धन्यवाद, इचलकरंजीकरांनो!";
+    OC.heroSub = "रेल्वेसाठीचं नागरिकांचं मतदान आता संपलं आहे.\n\nज्यांनी मत नोंदवलं, ज्यांनी ही मोहीम पुढे पाठवली — त्या प्रत्येकाचे मनापासून आभार. खाली अंतिम निकाल दिसत आहे.\n\nआता आपली लढाई कागदावर आणि कार्यालयांत सुरू आहे — RTI, निवेदनं आणि रेल्वे बोर्डापर्यंतचा पाठपुरावा. ताज्या घडामोडी या साईटवर प्रकाशित होत राहतील.";
+    OC.shareLine = "हा निकाल व ही मोहीम सर्वांपर्यंत पोहोचवा —";
+    OC.shareMessage = "इचलकरंजीला रेल्वे — नागरिकांच्या मतदानाचा अंतिम निकाल आणि प्रकल्पाची ताजी स्थिती येथे पहा.\nइचलकरंजी रेल्वे कृती समिती";
+  }
+
   function applyOpinionContent(){
     document.getElementById('opEyebrow').textContent = OC.eyebrow;
     document.getElementById('opHeroTitle').textContent = OC.heroTitle;
@@ -66,7 +81,7 @@
   applyOpinionContent();
 
   // आधीच या ब्राऊझरवरून मत दिलं असेल तर परत विचारू नका — सरळ धन्यवाद पॅनल दाखवा
-  if (localStorage.getItem('htk_ich_voted') === 'true') {
+  if (!VOTING_CLOSED && localStorage.getItem('htk_ich_voted') === 'true') {
     document.getElementById('voteStep').style.display = 'none';
     document.getElementById('thanksPanel').classList.add('show');
   }
@@ -156,6 +171,7 @@
   // पान उघडताच (localStorage मध्ये खूण नसली तरी) fingerprint आधीच वापरलं गेलं
   // आहे का ते तपासतो — असल्यास लगेच "धन्यवाद" पॅनल दाखवतो, वोट फॉर्म नाही.
   (async function checkFingerprintOnLoad(){
+    if (VOTING_CLOSED) return;
     if (localStorage.getItem('htk_ich_voted') === 'true') return; // आधीच dakhavलं आहे
     try {
       var dup = await alreadyVotedByFingerprint();
@@ -177,6 +193,7 @@
   let isSubmitting = false;
 
   window.owSelectVote = function(vote){
+    if (VOTING_CLOSED) return;
     chosenVote = vote;
     document.getElementById('voteStep').style.display = 'none';
     document.getElementById('detailPanel').classList.add('show');
@@ -197,6 +214,7 @@
   }
 
   window.owSubmitVote = async function(skipDetails){
+    if (VOTING_CLOSED) return; // मतदान बंद — कोणतंही write होणार नाही
     // गार्ड — आधीच एक सबमिशन चालू असेल तर हा दुसरा/तिसरा टॅप इथेच थांबतो.
     if (isSubmitting) return;
     isSubmitting = true;
@@ -353,7 +371,7 @@
     if (!listEl) return;
 
     db.collection('voter_public').orderBy('timestamp', 'desc').limit(50)
-      .onSnapshot(snapshot => {
+      .get().then(snapshot => {
         if (snapshot.empty) {
           listEl.innerHTML = '<p style="opacity:.7;">अजून कोणी नाव नोंदवलेलं नाही.</p>';
           return;
@@ -373,132 +391,57 @@
         listEl.innerHTML = html;
         const section = document.getElementById('publicVotersSection');
         if (section) section.classList.remove('hidden');
-      }, () => {}); // silently ignore errors (e.g. offline)
+      }).catch(() => {}); // silently ignore errors (e.g. offline)
   }
   startPublicVotersLiveFeed();
 
   // ---------------------------------------------------------------------
-  // LIVE SHARE MESSAGE (नवीन, addition-only) — WhatsApp/Twitter शेअर मेसेजमध्ये
-  // सध्याचा एकूण वोट काउंट + "किती दिवस बाकी" आपोआप, live दिसतं.
-  // वरच्या कोणत्याही ओळीला हात लावलेला नाही — हे फक्त शेवटी जोडलेलं आहे.
-  // कुठेही चूक झाली तरी (try/catch मुळे) बाकीचं पान/वोटिंग अजिबात थांबणार नाही.
+  // मतदान समाप्त — बंद-स्थिती UI. मतदान फॉर्म लपवतो, अंतिम निकाल (board) दाखवतो
+  // व शेअर मेसेजमध्ये अंतिम एकूण आकडा जोडतो. दाखवला जाणारा आकडा आधीच्या
+  // protectedCount() मुळे कधीही कमी होत नाही. कुठे चूक झाली तरी (try/catch)
+  // बाकी पान चालूच राहतं.
   // ---------------------------------------------------------------------
   try {
-    const VOTING_END = new Date("2026-08-19T00:00:00+05:30"); // 18 ऑगस्ट रात्री १२ (IST)
-    let lastKnownTotal = 0;
-
-    function daysLeftLabel(){
-      const diff = VOTING_END - new Date();
-      if (diff <= 0) return "तुमचं मत आणि पाठिंबा महत्त्वाचा आहे";
-      const d = Math.ceil(diff / (1000*60*60*24));
-      if (d <= 1) return "आजचा शेवटचा दिवस!";
-      return "फक्त " + d + " दिवस बाकी";
-    }
-
-    // पानावर दिसणारा banner — पूर्णपणे JS मधून तयार केला जातो, त्यामुळे
-    // कोणत्याही HTML/CSS फाईलला हात लावायची गरज नाही. वोट बटणांच्या अगदी वर दिसेल.
-    let countdownEl = null, countTextEl = null, ccD = null, ccH = null, ccM = null, ccS = null, ccBoxesWrap = null;
-    try {
-      const trackEl = document.querySelector('#opinion-widget .track');
-      if (trackEl && trackEl.parentNode) {
-        countdownEl = document.createElement('div');
-        countdownEl.id = 'liveCountdownBanner';
-        countdownEl.style.cssText =
-          'max-width:520px;margin:0 auto 18px;padding:16px 18px;' +
+    if (VOTING_CLOSED) {
+      ['voteStep','detailPanel','thanksPanel'].forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) { el.style.display = 'none'; el.classList.remove('show'); }
+      });
+      var hintEl = document.getElementById('opPopNum');
+      var noteEl = hintEl && hintEl.parentNode;
+      var trackEl2 = document.querySelector('#opinion-widget .track');
+      if (trackEl2 && trackEl2.parentNode && !document.getElementById('votingClosedBanner')) {
+        var cb = document.createElement('div');
+        cb.id = 'votingClosedBanner';
+        cb.style.cssText =
+          'max-width:520px;margin:0 auto 18px;padding:16px 18px;text-align:center;' +
           'background:linear-gradient(180deg,#12283A,#0E2130);border:1px solid #D4AF37;' +
-          'border-radius:16px;text-align:center;font-family:"IBM Plex Sans",sans-serif;' +
-          'box-shadow:0 6px 20px rgba(0,0,0,.35);';
-
-        countTextEl = document.createElement('div');
-        countTextEl.style.cssText = 'font-size:14px;font-weight:600;color:#F3D27A;margin-bottom:10px;';
-        countdownEl.appendChild(countTextEl);
-
-        ccBoxesWrap = document.createElement('div');
-        ccBoxesWrap.style.cssText = 'display:flex;justify-content:center;gap:8px;';
-
-        function makeBox(label){
-          const box = document.createElement('div');
-          box.style.cssText = 'min-width:54px;background:#0B1F2E;border:1px solid rgba(212,175,55,.4);' +
-            'border-radius:10px;padding:8px 4px;';
-          const num = document.createElement('div');
-          num.style.cssText = 'font-size:22px;font-weight:800;color:#FFFFFF;font-variant-numeric:tabular-nums;line-height:1;';
-          num.textContent = '--';
-          const lbl = document.createElement('div');
-          lbl.style.cssText = 'font-size:10.5px;color:#9FB0BA;margin-top:4px;letter-spacing:.3px;';
-          lbl.textContent = label;
-          box.appendChild(num); box.appendChild(lbl);
-          ccBoxesWrap.appendChild(box);
-          return num;
-        }
-        ccD = makeBox('दिवस');
-        ccH = makeBox('तास');
-        ccM = makeBox('मिनिटं');
-        ccS = makeBox('सेकंद');
-        countdownEl.appendChild(ccBoxesWrap);
-
-        trackEl.parentNode.insertBefore(countdownEl, trackEl);
+          'border-radius:16px;font-family:"IBM Plex Sans","Mukta",sans-serif;' +
+          'color:#F3D27A;font-weight:700;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);';
+        cb.textContent = '🔒 मतदान समाप्त — अंतिम निकाल खाली';
+        trackEl2.parentNode.insertBefore(cb, trackEl2);
       }
-    } catch (e) { /* बॅनर न दिसल्यास फक्त तेवढंच वगळलं जाईल, बाकी पान सुरळीत राहील */ }
-
-    function pad2(n){ return String(n).padStart(2, '0'); }
-
-    // दर सेकंदाला टिकणारा live countdown — फक्त हा भाग वेगळा, हलका इंटरव्हल आहे
-    function tickCountdown(){
-      if (!ccD) return;
-      const diff = VOTING_END - new Date();
-      if (diff <= 0) {
-        if (ccBoxesWrap) ccBoxesWrap.style.display = 'none';
-        if (countTextEl) countTextEl.style.marginBottom = '0';
-        return;
+      var lastTotal = 0;
+      function refreshClosedShare(total){
+        try {
+          lastTotal = total || lastTotal;
+          var countPart = lastTotal > 0 ? "एकूण " + lastTotal.toLocaleString('en-IN') + " नागरिकांनी मतदान केलं. " : "";
+          var liveText = OC.shareMessage + "\n" + countPart;
+          var waEl = document.getElementById('waShare');
+          var twEl = document.getElementById('twShare');
+          if (waEl) waEl.href = "https://wa.me/?text=" + encodeURIComponent(liveText + "\n" + shareUrl);
+          if (twEl) twEl.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(liveText) + "&url=" + encodeURIComponent(shareUrl);
+        } catch (e) {}
       }
-      const d = Math.floor(diff / (1000*60*60*24));
-      const h = Math.floor((diff / (1000*60*60)) % 24);
-      const m = Math.floor((diff / (1000*60)) % 60);
-      const s = Math.floor((diff / 1000) % 60);
-      ccD.textContent = pad2(d);
-      ccH.textContent = pad2(h);
-      ccM.textContent = pad2(m);
-      ccS.textContent = pad2(s);
+      if (db) {
+        db.collection('meta').doc('counts').get().then(function(doc){
+          var d = doc.exists ? doc.data() : {};
+          refreshClosedShare(protectedCount('htk_ich_max_total', (d.yes || 0) + (d.no || 0)));
+        }).catch(function(){ refreshClosedShare(getStoredMax('htk_ich_max_total')); });
+      } else {
+        refreshClosedShare(getStoredMax('htk_ich_max_total'));
+      }
     }
-
-    function updateShareLinksWithLiveCount(total){
-      try {
-        const countPart = (typeof total === 'number' && total > 0)
-          ? "आतापर्यंत " + total.toLocaleString('en-IN') + " जणांनी मत दिलं — "
-          : "";
-        const urgency = daysLeftLabel();
-
-        // 1) शेअर मेसेज (WhatsApp/Twitter)
-        const liveText = OC.shareMessage + "\n" + countPart + urgency;
-        const waEl = document.getElementById('waShare');
-        const twEl = document.getElementById('twShare');
-        if (waEl) waEl.href = "https://wa.me/?text=" + encodeURIComponent(liveText + "\n" + shareUrl);
-        if (twEl) twEl.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(liveText) + "&url=" + encodeURIComponent(shareUrl);
-        // Facebook जाणूनबुजून बदललं नाही — तो og:description वापरतो, custom text वाचत नाही.
-
-        // 2) पानावरच्या banner चा वरचा मजकूर (काउंट + "आजचा शेवटचा दिवस" इ.)
-        if (countTextEl) {
-          countTextEl.textContent = "🚂 " + countPart + urgency;
-        }
-      } catch (e) { /* अपडेट फेल झालं तरी वोटिंगवर काहीही परिणाम नाही */ }
-    }
-
-    if (db) {
-      db.collection('meta').doc('counts').onSnapshot(doc => {
-        const { yes = 0, no = 0 } = doc.exists ? doc.data() : {};
-        lastKnownTotal = protectedCount('htk_ich_max_total', yes + no);
-        updateShareLinksWithLiveCount(lastKnownTotal);
-      }, () => { updateShareLinksWithLiveCount(lastKnownTotal); });
-    } else {
-      updateShareLinksWithLiveCount(0);
-    }
-
-    // दर मिनिटाला "किती दिवस बाकी" चा मजकूर ताजा ठेवण्यासाठी (काउंट live ऐकलाच जातो)
-    setInterval(() => updateShareLinksWithLiveCount(lastKnownTotal), 60000);
-
-    // दर सेकंदाला ticking timer अपडेट
-    tickCountdown();
-    setInterval(tickCountdown, 1000);
-  } catch (e) { /* हा संपूर्ण नवीन भाग फेल झाला तरी वरचं सगळं वोटिंग लॉजिक सुरक्षित राहतं */ }
+  } catch (e) { /* बंद-स्थिती UI फेल झाला तरी पान सुरळीत राहील */ }
 
 })();
