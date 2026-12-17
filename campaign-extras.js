@@ -49,10 +49,12 @@
     //    फक्त १५ ऑगस्ट रोजी वरती एक हलकीशी तिरंगा पट्टी दिसते — बाकी
     //    दिवशी gauge नेहमीचाच सोनेरी/नेव्ही रंगात दिसतो.
     // --------------------------------------------------------------------
+    // 11 Dec 2026: owner asked to hide the reach gauge/banner. Set false to show it again (vote data is untouched).
+    var HIDE_REACH_GAUGE = true;
     var gaugeWrap = null, gaugeFill = null, gaugeText = null;
     try {
       var trackEl = widget.querySelector('.track');
-      if (trackEl && trackEl.parentNode) {
+      if (trackEl && trackEl.parentNode && !HIDE_REACH_GAUGE) {
         gaugeWrap = document.createElement('div');
         gaugeWrap.id = 'reachGaugeWrap';
         gaugeWrap.style.cssText =
