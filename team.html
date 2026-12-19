@@ -19,6 +19,13 @@
   .tp-hero{padding:28px 0 10px;}
   .tp-hero h1{font-family:var(--display);font-size:1.7rem;color:var(--navy);margin:0 0 6px;}
   .tp-hero p{color:var(--ink-soft);font-size:.95rem;max-width:640px;line-height:1.55;}
+  .sm-section{margin-top:44px;}
+  .sm-section h2{font-family:var(--display);font-size:1.3rem;color:var(--navy);margin:0 0 4px;}
+  .sm-sub{margin:0 0 16px;font-size:.85rem;color:var(--ink-soft);line-height:1.5;}
+  .sm-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+  .sm-item{padding:10px 14px;border:1px solid #e6ded0;border-left:3px solid #b08d3f;border-radius:8px;background:#fbf9f4;}
+  .sm-name{display:block;font-weight:600;font-size:.92rem;line-height:1.35;color:var(--navy);}
+  .sm-role{display:block;margin-top:2px;font-size:.78rem;line-height:1.35;color:#6b5423;}
 </style>
 
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -69,6 +76,18 @@
 <p>अधिकृत माहिती उपलब्ध होताच हा विभाग अद्ययावत केला जाईल.</p>
 </div>
 <div class="team-grid" id="team-grid"></div>
+
+<section class="sm-section" aria-labelledby="sm-high-title">
+<h2 id="sm-high-title">उच्चस्तरीय रेल्वे कृती समिती</h2>
+<p class="sm-sub" id="sm-high-sub"></p>
+<ol class="sm-grid" id="sm-high"></ol>
+</section>
+
+<section class="sm-section" aria-labelledby="sm-others-title">
+<h2 id="sm-others-title">रेल्वे कृती समिती — इतर सदस्य</h2>
+<p class="sm-sub" id="sm-others-sub"></p>
+<ol class="sm-grid" id="sm-others"></ol>
+</section>
 </div>
 
 <footer id="footer">
@@ -79,6 +98,7 @@
 </footer>
 
 <script src="team-data.js"></script>
+<script src="samiti-members-data.js"></script>
 <script>
 var teamGrid = document.getElementById('team-grid');
 if (typeof TEAM_MEMBERS !== 'undefined' && teamGrid) {
@@ -118,6 +138,36 @@ if (typeof TEAM_MEMBERS !== 'undefined' && teamGrid) {
     }
     teamGrid.appendChild(item);
   });
+}
+
+function renderNameList(listId, subId, data, subText){
+  var list = document.getElementById(listId);
+  var sub = document.getElementById(subId);
+  if (!list || typeof data === 'undefined') return;
+  if (sub) sub.textContent = subText;
+  data.forEach(function(m){
+    var li = document.createElement('li');
+    li.className = 'sm-item';
+    var n = document.createElement('span');
+    n.className = 'sm-name';
+    n.textContent = m.name;
+    li.appendChild(n);
+    if (m.role) {
+      var r = document.createElement('span');
+      r.className = 'sm-role';
+      r.textContent = m.role;
+      li.appendChild(r);
+    }
+    list.appendChild(li);
+  });
+}
+if (typeof HIGH_LEVEL_COMMITTEE !== 'undefined') {
+  renderNameList('sm-high', 'sm-high-sub', HIGH_LEVEL_COMMITTEE,
+    'नगरपरिषद ठरावानुसार · ' + HIGH_LEVEL_COMMITTEE.length + ' सदस्य · पदनामे ठरावातील नोंदीनुसार');
+}
+if (typeof KRUTI_SAMITI_OTHERS !== 'undefined') {
+  renderNameList('sm-others', 'sm-others-sub', KRUTI_SAMITI_OTHERS,
+    'विविध संस्था, संघटना व क्षेत्रांचे प्रतिनिधी · ' + KRUTI_SAMITI_OTHERS.length + ' नावे (वरील छायाचित्रासह सदस्य व उच्चस्तरीय समिती यांची नावे पुन्हा दिलेली नाहीत)');
 }
 </script>
 </body>

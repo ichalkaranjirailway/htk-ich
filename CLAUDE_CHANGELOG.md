@@ -110,3 +110,11 @@
   protected voting files byte-identical.
 - Delivered: ichalkaranji-railway-phase-06.zip (history.html, why-ichalkaranji.html,
   officials.html + updated CLAUDE_PROGRESS.md/CLAUDE_CHANGELOG.md).
+
+## 2026-12-19 — Team page: Kruti Samiti member names added (off phase track)
+- User supplied 7 Instagram carousel images (11 high-level committee + 64 Kruti Samiti members) and asked that all names go on the site with NO duplicate names.
+- Files touched (2 + this log): team.html (two new sections + renderer, local <style> only), samiti-members-data.js (NEW, additive; not edited via admin.html so admin's TEAM_MEMBERS parsing is untouched). team-data.js NOT modified.
+- Dedupe: 3 people appear in both lists (Megha Chalke, Nitin Desai, Vasantrao Dattwade) -> shown once, in the high-level list. 3 people already on the page with photos (Gurunath Mhatukade, Dharmaraj Jadhav, Shrinivas Nandlal Sharma) -> not repeated. Result: 11 high-level + 56 others = 67 new names.
+- HELD BACK pending user confirmation (possible duplicates of existing photo entries): "अजय उर्फ आबा जावळे" (existing: अजय जाधव (आबा), surname differs) and "पिसे पत्रकार संघ" (existing: पांडुरंग पिसे).
+- Notes: 9 entries have only a post/organisation, no person name. Designations on the high-level list are copied as in the image ("नगरपरिषद ठरावानुसार") and may be outdated.
+- Verified: node --check on data + inline JS, HTML parses, fake-DOM render = 18 photo cards + 11 + 56. Protected voting files untouched.
